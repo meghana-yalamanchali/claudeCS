@@ -1,5 +1,4 @@
-# from flask import Flask, render_template, redirect, url_for, request
-from flask import Flask, render_template, redirect, url_for, request, session
+from flask import Flask, render_template, redirect, url_for, request, session, flash
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -67,9 +66,46 @@ def home():
     global year, month, day
     if request.method == 'POST':
         form_data = request.form
-        new_item_content = form_data['newItem']
-        new_item_duedate = form_data['duedate']
 
+        # Trim whitespace from inputs
+        new_item_content = form_data.get('newItem', '').strip()
+        new_item_duedate = form_data.get('duedate', '').strip()
+
+        # SERVER-SIDE VALIDATION (FINDING-003, FINDING-008 resolution)
+        errors = []
+
+        # Validate task name
+        if not new_item_content:
+            errors.append('Task name is required')
+
+        # Validate due date
+        if not new_item_duedate:
+            errors.append('Due date is required')
+        else:
+            try:
+                date_is = new_item_duedate.split("-")
+                if len(date_is) != 3:
+                    raise ValueError("Invalid date format")
+
+                due_year = int(date_is[0])
+                due_month = int(date_is[1])
+                due_day = int(date_is[2])
+
+                # Validate it's a real calendar date
+                from datetime import date
+                date(due_year, due_month, due_day)  # Raises ValueError if invalid
+
+            except (ValueError, IndexError) as e:
+                errors.append('Invalid due date')
+
+        # If validation failed, flash errors and redirect
+        if errors:
+            for error in errors:
+                flash(error, 'error')
+            return redirect(url_for('home'))
+
+        # Validation passed - continue with task creation
+        # Parse date components (already validated)
         date_is = new_item_duedate.split("-")
         due_year = int(date_is[0])
         due_month = int(date_is[1])

@@ -36,12 +36,37 @@
 
 
 
-        <form class="item " action="/" method="POST">
-            <input type="text" name="newItem" autocomplete="off" placeholder="Add a New Task Here" required>
-            <input type="date" name="duedate" required>
+        <form class="item" id="add-task-form" action="/" method="POST">
+            <div class="form-field-group">
+                <label for="task-name" class="sr-only">Task Name</label>
+                <input
+                    type="text"
+                    id="task-name"
+                    name="newItem"
+                    autocomplete="off"
+                    placeholder="Add a New Task Here"
+                    required
+                    aria-invalid="false">
+                <div id="task-name-error" class="error-message" aria-live="polite"></div>
+            </div>
+
+            <div class="form-field-group">
+                <label for="due-date" class="sr-only">Due Date</label>
+                <input
+                    type="date"
+                    id="due-date"
+                    name="duedate"
+                    required
+                    aria-invalid="false">
+                <div id="due-date-error" class="error-message" aria-live="polite"></div>
+            </div>
+
             <button type="submit" name="submit">+</button>
         </form>
     </div>
 <a class="logout" href="{{ url_for('logout') }}">ログアウト</a>
+
+<!-- Validation Script -->
+<script src="{{ url_for('static', filename='js/validation.js') }}"></script>
 </body>
 </html>
